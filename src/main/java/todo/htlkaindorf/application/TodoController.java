@@ -2,7 +2,11 @@ package todo.htlkaindorf.application;
 
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.stage.Stage;
 import todo.htlkaindorf.application.beans.*;
 import todo.htlkaindorf.application.bl.TodoManagerLogic;
 
@@ -12,7 +16,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDate;
 
-public class HelloController {
+public class TodoController {
 
     @FXML private ListView<TodoTask> listView;
     @FXML private TextField titleField;
@@ -187,5 +191,17 @@ public class HelloController {
         Path saveFile = saveDirectory.resolve("todos.ser");
 
         logic.saveAutomatic(saveFile.toFile());
+    }
+
+    @FXML
+    protected void showAbout() throws IOException {
+        FXMLLoader loader = new FXMLLoader(TodoApplication.class.getResource("about-view.fxml"));
+        Parent root = loader.load();
+
+        Stage aboutStage = new Stage();
+        aboutStage.setTitle("Über TodoManager");
+        aboutStage.setScene(new Scene(root));
+
+        aboutStage.show();
     }
 }
