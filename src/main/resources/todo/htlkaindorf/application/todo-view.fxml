@@ -22,7 +22,6 @@
         <Label text="Filter nach Status:" />
         <ComboBox fx:id="filterComboBox" onAction="#onFilterChanged" promptText="Alle anzeigen" />
         <Region HBox.hgrow="ALWAYS" />
-        <Button onAction="#onSave" text="Speichern" />
     </HBox>
 
     <ListView fx:id="listView" prefHeight="398.0" prefWidth="500.0" />

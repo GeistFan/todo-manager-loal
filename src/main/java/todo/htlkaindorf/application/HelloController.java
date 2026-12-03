@@ -73,6 +73,18 @@ public class HelloController {
         } catch (Exception e) {
             showCriticalError("General error: " + e.getMessage());
         }
+
+        listView.sceneProperty().addListener((observable, oldScene, newScene) -> {
+            if (newScene != null) {
+                newScene.windowProperty().addListener((obsWindow, oldWindow, newWindow) -> {
+                    if (newWindow != null) {
+                        newWindow.setOnCloseRequest(event -> {
+                            onSave(); // Ruft deine bestehende Speicher-Methode auf!
+                        });
+                    }
+                });
+            }
+        });
     }
 
     private void showCriticalError(String message) {
@@ -164,7 +176,6 @@ public class HelloController {
         logic.filterByStatus(selectedFilter);
     }
 
-    @FXML
     protected void onSave() {
         String appDataPath = System.getenv("APPDATA");
 
