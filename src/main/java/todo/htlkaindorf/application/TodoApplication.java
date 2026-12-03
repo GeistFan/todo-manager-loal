@@ -7,11 +7,11 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 
-public class HelloApplication extends Application {
+public class TodoApplication extends Application {
     @Override
     public void start(Stage stage) throws IOException {
-        FXMLLoader fxmlLoader = new FXMLLoader(HelloApplication.class.getResource("todo-view.fxml"));
-        Scene scene = new Scene(fxmlLoader.load(), 550, 650);
+        FXMLLoader fxmlLoader = new FXMLLoader(TodoApplication.class.getResource("todo-view.fxml"));
+        Scene scene = new Scene(fxmlLoader.load(), 530, 702);
         stage.setTitle("HTL Kaindorf - ToDo Manager");
         stage.setScene(scene);
         stage.show();
