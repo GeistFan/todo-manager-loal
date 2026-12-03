@@ -85,6 +85,51 @@ public class HelloController {
                 });
             }
         });
+
+        listView.setCellFactory(param -> new ListCell<TodoTask>() {
+            @Override
+            protected void updateItem(TodoTask task, boolean empty) {
+                super.updateItem(task, empty);
+
+                // Wichtig: Style und Text zurücksetzen
+                setStyle("");
+                setText(null);
+
+                if (empty || task == null) {
+                    return;
+                }
+
+                setText(task.toString());
+
+                String status = (task.getState() != null) ? task.getState().getStatusName() : "";
+
+                // 1. Wenn fertig ("ERLEDIGT"): Starkes Blau mit weißer Schrift (damit man es gut lesen kann)
+                if ("ERLEDIGT".equals(status)) {
+                    setStyle("-fx-background-color: #007bff; -fx-text-fill: white; -fx-font-weight: bold;");
+                    return;
+                }
+
+                // 2. Solange nicht fertig: Farbe nach Priorität
+                String prio = task.getPrioritaet();
+                if (prio != null) {
+                    switch (prio) {
+                        case "HOCH":
+                            // Rot
+                            setStyle("-fx-background-color: #f8d7da; -fx-text-fill: #721c24;");
+                            break;
+                        case "MITTEL":
+                            // Gelb
+                            setStyle("-fx-background-color: #fff3cd; -fx-text-fill: #856404;");
+                            break;
+                        case "NIEDRIG":
+                            // Grün
+                            setStyle("-fx-background-color: #d4edda; -fx-text-fill: #155724;");
+                            break;
+                    }
+                }
+            }
+        });
+
     }
 
     private void showCriticalError(String message) {
