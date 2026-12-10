@@ -40,20 +40,103 @@ public class TodoController {
         filterComboBox.getItems().addAll("ALLE", "OFFEN", "IN_BEARBEITUNG", "PAUSIERT", "ERLEDIGT");
         filterComboBox.setValue("ALLE");
 
-//        stateComboBox.getItems().addAll("OFFEN", "IN_BEARBEITUNG", "ERLEDIGT");
-//        stateComboBox.setValue("OFFEN");
-
         listView.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, selectedTask) -> {
             updateStateComboBox(selectedTask);
         });
 
         datePicker.setValue(LocalDate.now());
 
-        // Versuche letzten Save zu laden, falls vorhanden
+        // Letzten Save laden, falls vorhanden und nicht leer
+        loadSavedTasks();
+
+        // Autosave zuverlässig beim Schließen des Fensters registrieren
+        Platform.runLater(() -> {
+            if (listView.getScene() != null && listView.getScene().getWindow() != null) {
+                listView.getScene().getWindow().setOnCloseRequest(event -> {
+                    onSave();
+                });
+            }
+        });
+
+        // CellFactory für Farben, Hover, Auswahl und Klick auf leeren Bereich
+        listView.setCellFactory(param -> new ListCell<TodoTask>() {
+
+            {
+                selectedProperty().addListener((obs, oldVal, newVal) -> updateCellStyle(getItem(), isEmpty()));
+                hoverProperty().addListener((obs, oldVal, newVal) -> updateCellStyle(getItem(), isEmpty()));
+
+                // Hebt die Auswahl auf, wenn man in den leeren Bereich der ListView klickt
+                setOnMouseClicked(event -> {
+                    if (isEmpty()) {
+                        listView.getSelectionModel().clearSelection();
+                    }
+                });
+            }
+
+            @Override
+            protected void updateItem(TodoTask task, boolean empty) {
+                super.updateItem(task, empty);
+                setText(null);
+                setStyle("");
+
+                if (empty || task == null) {
+                    return;
+                }
+
+                setText(task.toString());
+                updateCellStyle(task, empty);
+            }
+
+            private void updateCellStyle(TodoTask task, boolean empty) {
+                if (empty || task == null) {
+                    setStyle("");
+                    return;
+                }
+
+                // 1. Task ist angeklickt ODER Maus fährt darüber -> Leichtes Hellblau
+                if (isSelected() || isHover()) {
+                    setStyle("-fx-background-color: #d0e8ff; -fx-text-fill: #004085; -fx-font-weight: bold;");
+                    return;
+                }
+
+                String status = (task.getState() != null) ? task.getState().getStatusName() : "";
+
+                // 2. Wenn fertig ("ERLEDIGT"): Starkes Blau mit weißer Schrift
+                if ("ERLEDIGT".equals(status)) {
+                    setStyle("-fx-background-color: #007bff; -fx-text-fill: white; -fx-font-weight: bold;");
+                    return;
+                }
+
+                // 3. Farbe nach Priorität
+                String prio = task.getPrioritaet();
+                if (prio != null) {
+                    switch (prio.toUpperCase()) {
+                        case "HOCH": // Rot
+                            setStyle("-fx-background-color: #f8d7da; -fx-text-fill: #721c24;");
+                            break;
+                        case "MITTEL": // Gelb
+                            setStyle("-fx-background-color: #fff3cd; -fx-text-fill: #856404;");
+                            break;
+                        case "NIEDRIG": // Grün
+                            setStyle("-fx-background-color: #d4edda; -fx-text-fill: #155724;");
+                            break;
+                        default:
+                            setStyle("");
+                            break;
+                    }
+                } else {
+                    setStyle("");
+                }
+            }
+        });
+    }
+
+    private void loadSavedTasks() {
         String appDataPath = System.getenv("APPDATA");
 
         if (appDataPath == null) {
             showCriticalError("The AppData Folder was not found!");
+            return;
         }
 
         Path saveDirectory = Paths.get(appDataPath, "TodoManager");
@@ -64,76 +147,18 @@ public class TodoController {
                 Files.createDirectories(saveDirectory);
             }
 
-            if (Files.exists(saveFile)) {
+            // Nur laden, wenn die Datei existiert und tatsächlich Daten enthält
+            if (Files.exists(saveFile) && Files.size(saveFile) > 0) {
                 logic.loadAutomatic(saveFile.toFile());
-            } else {
-                Files.createFile(saveFile);
             }
 
             logic.filterByStatus("ALLE");
 
         } catch (IOException e) {
-            showCriticalError("Error at generating file " + e.getMessage());
+            showCriticalError("Error at loading file: " + e.getMessage());
         } catch (Exception e) {
             showCriticalError("General error: " + e.getMessage());
         }
-
-        listView.sceneProperty().addListener((observable, oldScene, newScene) -> {
-            if (newScene != null) {
-                newScene.windowProperty().addListener((obsWindow, oldWindow, newWindow) -> {
-                    if (newWindow != null) {
-                        newWindow.setOnCloseRequest(event -> {
-                            onSave(); // Ruft deine bestehende Speicher-Methode auf!
-                        });
-                    }
-                });
-            }
-        });
-
-        listView.setCellFactory(param -> new ListCell<TodoTask>() {
-            @Override
-            protected void updateItem(TodoTask task, boolean empty) {
-                super.updateItem(task, empty);
-
-                // Wichtig: Style und Text zurücksetzen
-                setStyle("");
-                setText(null);
-
-                if (empty || task == null) {
-                    return;
-                }
-
-                setText(task.toString());
-
-                String status = (task.getState() != null) ? task.getState().getStatusName() : "";
-
-                // 1. Wenn fertig ("ERLEDIGT"): Starkes Blau mit weißer Schrift (damit man es gut lesen kann)
-                if ("ERLEDIGT".equals(status)) {
-                    setStyle("-fx-background-color: #007bff; -fx-text-fill: white; -fx-font-weight: bold;");
-                    return;
-                }
-
-                // 2. Solange nicht fertig: Farbe nach Priorität
-                String prio = task.getPrioritaet();
-                if (prio != null) {
-                    switch (prio) {
-                        case "HOCH":
-                            // Rot
-                            setStyle("-fx-background-color: #f8d7da; -fx-text-fill: #721c24;");
-                            break;
-                        case "MITTEL":
-                            // Gelb
-                            setStyle("-fx-background-color: #fff3cd; -fx-text-fill: #856404;");
-                            break;
-                        case "NIEDRIG":
-                            // Grün
-                            setStyle("-fx-background-color: #d4edda; -fx-text-fill: #155724;");
-                            break;
-                    }
-                }
-            }
-        });
-
     }
 
     private void showCriticalError(String message) {
@@ -148,16 +173,19 @@ public class TodoController {
 
     private void updateStateComboBox(TodoTask task) {
         isUpdatingComboBox = true;
-        stateComboBox.getItems().clear();
-        if (task == null) return;
+        try {
+            stateComboBox.getItems().clear();
+            if (task == null) {
+                return;
+            }
 
-        TaskState currentState = task.getState();
-
-        stateComboBox.getItems().addAll("OFFEN", "IN_BEARBEITUNG", "ERLEDIGT");
-
-        stateComboBox.setValue(task.getState().getStatusName());
-
-        isUpdatingComboBox = false;
+            stateComboBox.getItems().addAll("OFFEN", "IN_BEARBEITUNG", "PAUSIERT", "ERLEDIGT");
+            if (task.getState() != null) {
+                stateComboBox.setValue(task.getState().getStatusName());
+            }
+        } finally {
+            isUpdatingComboBox = false;
+        }
     }
 
     @FXML
@@ -184,7 +212,6 @@ public class TodoController {
             }
 
             listView.refresh();
-
             updateStateComboBox(selectedTask);
         }
     }
@@ -207,6 +234,7 @@ public class TodoController {
         if (selected != null) {
             selected.nextState();
             listView.refresh();
+            updateStateComboBox(selected);
         }
     }
 
@@ -216,6 +244,7 @@ public class TodoController {
         if (selected != null) {
             selected.pauseState();
             listView.refresh();
+            updateStateComboBox(selected);
         }
     }
 
@@ -230,6 +259,7 @@ public class TodoController {
 
         if (appDataPath == null) {
             showCriticalError("The AppData Folder was not found!");
+            return;
         }
 
         Path saveDirectory = Paths.get(appDataPath, "TodoManager");
