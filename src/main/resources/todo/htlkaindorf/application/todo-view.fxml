@@ -16,7 +16,6 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
-
 <Pane xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="todo.htlkaindorf.application.TodoController">
    <children>
       <VBox spacing="10.0">
