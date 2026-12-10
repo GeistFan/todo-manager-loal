@@ -277,6 +277,9 @@ public class TodoController {
         aboutStage.setTitle("Über TodoManager");
         aboutStage.setScene(new Scene(root));
 
+        AboutController controller = loader.getController();
+        controller.setStage(aboutStage);
+
         aboutStage.show();
     }
 }

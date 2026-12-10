@@ -6,6 +6,8 @@ module todo.htlkaindorf.application {
     requires org.kordamp.bootstrapfx.core;
     requires static lombok;
 
+    requires java.desktop;
+
     opens todo.htlkaindorf.application to javafx.fxml;
     exports todo.htlkaindorf.application;
     exports todo.htlkaindorf.application.beans;
