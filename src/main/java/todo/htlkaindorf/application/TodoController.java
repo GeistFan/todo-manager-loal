@@ -93,17 +93,17 @@ public class TodoController {
                     return;
                 }
 
-                // 1. Task ist angeklickt ODER Maus fährt darüber -> Leichtes Hellblau
+                // 1. Task ist angeklickt ODER Maus fährt darüber -> Starkes Blau
                 if (isSelected() || isHover()) {
-                    setStyle("-fx-background-color: #d0e8ff; -fx-text-fill: #004085; -fx-font-weight: bold;");
+                    setStyle("-fx-background-color: #007bff; -fx-text-fill: white; -fx-font-weight: bold;");
                     return;
                 }
 
                 String status = (task.getState() != null) ? task.getState().getStatusName() : "";
 
-                // 2. Wenn fertig ("ERLEDIGT"): Starkes Blau mit weißer Schrift
+                // 2. Wenn fertig ("ERLEDIGT"): Leichtes Hellblau mit weißer Schrift
                 if ("ERLEDIGT".equals(status)) {
-                    setStyle("-fx-background-color: #007bff; -fx-text-fill: white; -fx-font-weight: bold;");
+                    setStyle("-fx-background-color: #d0e8ff; -fx-text-fill: #004085; -fx-font-weight: bold;");
                     return;
                 }
 
