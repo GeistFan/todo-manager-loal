@@ -11,4 +11,5 @@ public class InProgressState implements TaskState {
     @Override public void complete(TodoTask task) { task.setState(new FinishedState()); }
     @Override public void reopen(TodoTask task) { task.setState(new OpenState()); }
     @Override public String getStatusName() { return "IN_BEARBEITUNG"; }
+
 }

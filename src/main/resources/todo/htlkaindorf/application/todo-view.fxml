@@ -53,17 +53,19 @@
       </VBox>
       <MenuBar prefHeight="26.0" prefWidth="530.0">
         <menus>
-          <Menu mnemonicParsing="false" text="File">
+          <Menu mnemonicParsing="false" text="Datei">
             <items>
-              <MenuItem mnemonicParsing="false" text="Close" />
+              <MenuItem mnemonicParsing="false" onAction="#closeProgram" text="Schließen" />
             </items>
           </Menu>
-          <Menu mnemonicParsing="false" text="Edit">
+          <Menu mnemonicParsing="false" text="Bearbeiten">
             <items>
-              <MenuItem mnemonicParsing="false" text="Delete" />
+              <MenuItem mnemonicParsing="false" onAction="#onAddTodo" text="Erstellen" />
+                  <MenuItem mnemonicParsing="false" onAction="#onPauseState" text="Pausieren" />
+                  <MenuItem mnemonicParsing="false" onAction="#onDeleteTodo" text="Löschen" />
             </items>
           </Menu>
-          <Menu mnemonicParsing="false" text="Help">
+          <Menu mnemonicParsing="false" text="Hilfe">
             <items>
               <MenuItem mnemonicParsing="false" onAction="#showAbout" text="About" />
             </items>

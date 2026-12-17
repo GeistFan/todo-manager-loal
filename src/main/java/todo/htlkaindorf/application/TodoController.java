@@ -189,6 +189,11 @@ public class TodoController {
     }
 
     @FXML
+    private void closeProgram() {
+        Platform.exit();
+    }
+
+    @FXML
     protected void onChangeState() {
         if (isUpdatingComboBox) return;
 
